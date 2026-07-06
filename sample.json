@@ -1,0 +1,18 @@
+{
+  "titulo_interno": "3 prompts que te desayunan el trabajo aburrido",
+  "pilar": "Educar · IA sin miedo",
+  "hook": "Estos 3 prompts hacen tu mañana en 10 min",
+  "laminas": [
+    {"n":1,"rol":"cover","titulo":"Estos 3 prompts hacen tu mañana en 10 min","cuerpo":""},
+    {"n":2,"rol":"contexto","titulo":"No necesitas ser un genio","cuerpo":"Necesitas 3 frases bien puestas. Copia estas y pruébalas hoy mismo."},
+    {"n":3,"rol":"valor","titulo":"1 · La bandeja de entrada","cuerpo":"\"Resume estos correos en 3 bullets y dime cuáles necesitan respuesta hoy.\" Pega tus correos debajo y listo."},
+    {"n":4,"rol":"valor","titulo":"2 · El mensaje incómodo","cuerpo":"\"Escríbeme un mensaje amable pero firme para cobrarle a un cliente que no ha pagado.\" Ajusta el tono y envía."},
+    {"n":5,"rol":"valor","titulo":"3 · La lista infinita","cuerpo":"\"Ordena esta lista de tareas por urgencia e impacto. Dime por cuál empezar.\""},
+    {"n":6,"rol":"valor","titulo":"El secreto","cuerpo":"No es la herramienta. Es decirle bien lo que quieres."},
+    {"n":7,"rol":"recap","titulo":"3 frases, media hora menos","cuerpo":"Bandeja → resumir. Cobro → redactar. Tareas → priorizar."},
+    {"n":8,"rol":"cta","titulo":"Sígueme pa’ más IA en cristiano","cuerpo":"Cada semana, un truco que te devuelve tiempo."}
+  ],
+  "caption": "…",
+  "hashtags": ["#NoAILimites","#IAsinMiedo"],
+  "cta_tipo": "suave"
+}

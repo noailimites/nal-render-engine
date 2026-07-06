@@ -1,0 +1,12 @@
+# Deploy en Render.com — Blueprint. Sube este repo, "New > Blueprint", apunta aquí.
+services:
+  - type: web
+    name: nal-render-engine
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NAL_RENDER_KEY
+        sync: false   # setéala a mano en el dashboard (secreto compartido con Pipedream)
+    healthCheckPath: /
