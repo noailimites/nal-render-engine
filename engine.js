@@ -1,4 +1,4 @@
-// NAL Render Engine v2 — carrusel JSON -> PNG/JPEG (marca Café Editorial)
+// NAL Render Engine v3 — carrusel JSON -> PNG/JPEG (marca Café Editorial)
 // Novedad v2: sistema de VARIANTES para romper la monotonía del feed.
 //   · Temas de color por pilar (rotan entre 2 fondos por pilar => grid vivo)
 //   · 5 layouts de portada: bigtype · numeral · statement · block · index
@@ -87,6 +87,12 @@ function coverChrome(t, pilar){
   <text x="760" y="1230" font-family="DM Sans" font-weight="400" font-size="34" fill="${t.sub}">desliza →</text>`;
 }
 
+// pill "GUÁRDALO" para portadas de lista (Educar / how-to) => empuja el save
+function savePill(t){
+  const w=290, x=W-90-w, y=110;
+  return `<rect x="${x}" y="${y}" width="${w}" height="58" rx="29" fill="${t.accent}"/>`
+       + `<text x="${x+w/2}" y="${y+40}" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="28" letter-spacing="3" fill="${t.bg}">GUÁRDALO ↓</text>`;
+}
 // ---------- LAYOUTS de portada ----------
 function coverBigtype(c, l, st){
   const t=st.theme;
@@ -116,11 +122,11 @@ function coverNumeral(c, l, st){
   const head=(l.titulo||c.hook||'');
   const num=(head.match(/^\s*(\d{1,2})/)||[])[1] || '1';
   const rest=head.replace(/^\s*\d{1,2}\s*/,'');
-  const {size,lines}=fitTitle(fonts.black, rest, 92, W-2*M, 4);
-  // numeral gigante como elemento gráfico
+  const {size,lines}=fitTitle(fonts.black, rest, 88, W-2*M, 3);
   const inner = coverChrome(t,c.pilar)
-    + `<text x="${M-8}" y="560" font-family="Fraunces" font-weight="900" font-size="420" fill="${t.accent}" opacity="0.95">${esc(num)}</text>`;
-  let ty=760; const spans=lines.map(x=>{const s=`<text x="${M}" y="${ty}" font-family="Fraunces" font-weight="900" font-size="${size}" fill="${t.ink}">${esc(x)}</text>`;ty+=size*1.14;return s;}).join('');
+    + savePill(t)
+    + `<text x="${M-8}" y="660" font-family="Fraunces" font-weight="900" font-size="360" fill="${t.accent}" opacity="0.95">${esc(num)}</text>`;
+  let ty=830; const spans=lines.map(x=>{const s=`<text x="${M}" y="${ty}" font-family="Fraunces" font-weight="900" font-size="${size}" fill="${t.ink}">${esc(x)}</text>`;ty+=size*1.14;return s;}).join('');
   return svgTag(inner + spans + `<rect x="${M}" y="${ty+10}" width="150" height="12" fill="${t.accent}"/>`, t.bg);
 }
 
@@ -204,17 +210,35 @@ function valueSlide(c, l, idx){
 
 function recapSlide(c, l){
   const st=resolveStyle(c); const acc=st.theme.accent;
-  const tf=fitTitle(fonts.black, l.titulo||'Guárdalo', 84, W-2*M, 3);
-  let ty=360; const titleSpans=tf.lines.map(t=>{const s=`<text x="${M}" y="${ty}" font-family="Fraunces" font-weight="900" font-size="${tf.size}" fill="${C.espresso}">${esc(t)}</text>`;ty+=tf.size*1.12;return s;}).join('');
-  const bl=wrap(fonts.sansR, l.cuerpo||'', 42, W-2*M);
-  let by=ty+70; const bodySpans=bl.map(t=>{const s=`<text x="${M}" y="${by}" font-family="DM Sans" font-weight="400" font-size="42" fill="${C.espresso}">${esc(t)}</text>`;by+=58;return s;}).join('');
+  const items=(c.laminas||[]).filter(x=>String(x.rol||'').toLowerCase()==='valor')
+     .map(x=>(x.titulo||'').replace(/^\s*\d+\s*[·.\-)]\s*/,'').trim())
+     .filter(Boolean).slice(0,6);
+  const tf=fitTitle(fonts.black, l.titulo||'Guárdalo', 76, W-2*M, 2);
+  let ty=300; const titleSpans=tf.lines.map(t=>{const s=`<text x="${M}" y="${ty}" font-family="Fraunces" font-weight="900" font-size="${tf.size}" fill="${C.espresso}">${esc(t)}</text>`;ty+=tf.size*1.12;return s;}).join('');
+  let listInner=''; let iy=ty+80;
+  if(items.length){
+    const rowH=Math.min(100, Math.floor((1150-iy)/items.length));
+    items.forEach((it,i)=>{
+      const line=wrap(fonts.sansB, it, 40, W-2*M-110)[0]||it;
+      listInner+=`<circle cx="${M+34}" cy="${iy-14}" r="30" fill="${C.terracota}"/>`
+        +`<text x="${M+34}" y="${iy-1}" text-anchor="middle" font-family="Fraunces" font-weight="900" font-size="34" fill="${C.papel}">${i+1}</text>`
+        +`<text x="${M+92}" y="${iy}" font-family="DM Sans" font-weight="700" font-size="40" fill="${C.espresso}">${esc(line)}</text>`;
+      iy+=rowH;
+    });
+  } else {
+    const bl=wrap(fonts.sansR, l.cuerpo||'', 42, W-2*M);
+    iy=ty+80; listInner=bl.map(t=>{const s=`<text x="${M}" y="${iy}" font-family="DM Sans" font-weight="400" font-size="42" fill="${C.espresso}">${esc(t)}</text>`;iy+=58;return s;}).join('');
+  }
+  const pillW=340, pillX=W-90-pillW;
   const inner=`
   <rect x="0" y="0" width="16" height="${H}" fill="${acc}"/>
-  <text x="${M}" y="180" font-family="DM Sans" font-weight="700" font-size="34" letter-spacing="4" fill="${C.terracota}">GUÁRDALO</text>
+  <rect x="${pillX}" y="110" width="${pillW}" height="58" rx="29" fill="${acc}"/>
+  <text x="${pillX+pillW/2}" y="147" text-anchor="middle" font-family="DM Sans" font-weight="700" font-size="26" letter-spacing="2" fill="${C.papel}">CAPTURA ESTA LÁMINA</text>
+  <text x="${M}" y="180" font-family="DM Sans" font-weight="700" font-size="34" letter-spacing="4" fill="${C.terracota}">CHULETA</text>
   ${titleSpans}
   <rect x="${M}" y="${ty+20}" width="150" height="12" fill="${acc}"/>
-  ${bodySpans}
-  <text x="${M}" y="1230" font-family="DM Sans" font-weight="700" font-size="40" fill="${C.espresso}">@noailimites.ia</text>`;
+  ${listInner}
+  <text x="${M}" y="1235" font-family="DM Sans" font-weight="700" font-size="40" fill="${C.espresso}">@noailimites.ia</text>`;
   return svgTag(inner, C.papel);
 }
 
